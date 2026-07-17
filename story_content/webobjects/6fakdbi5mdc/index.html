@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بطاقات المراجعة / Flashcards</title>
+    
+    <!-- Google Fonts: Tajawal -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- MathJax Configuration & Script for rendering LaTeX Equations dynamically -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']]
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: transparent;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            color: inherit;
+        }
+
+        h1 {
+            color: inherit; 
+            margin-bottom: 45px;
+            font-size: 2.2rem; 
+            font-weight: 700;
+            text-align: center;
+            letter-spacing: -0.025em;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 1400px;
+        }
+        .card-scene {
+            width: 100%;
+            height: 500px;
+            perspective: 1000px;
+        }
+            
+
+        .card {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: scale(1.03);
+        }
+
+        .card.is-flipped {
+            transform: rotateY(-180deg) scale(1.03); 
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden; 
+            backface-visibility: hidden;
+            background: #ffffff;
+            
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 24px;
+            box-shadow: 
+                0 4px 20px rgba(0, 0, 0, 0.3), 
+                inset 0 1px 1px rgba(255, 255, 255, 0.15);
+            border: 1px solid #e2e8f0;
+            display: flex;
+            box-sizing: border-box;
+            overflow: hidden;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .card:hover .card-face {
+            border-color: #cbd5e1;
+            box-shadow: 
+                0 20px 30px rgba(0, 0, 0, 0.45), 
+                inset 0 1px 2px rgba(255, 255, 255, 0.25);
+        }
+
+        .card-face.text-layout {
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 28px;
+        }
+
+        .card-face.image-layout {
+            justify-content: center;
+            align-items: center;
+            padding: 0; 
+        }
+
+        .card-back {
+            transform: rotateY(-180deg);
+        }
+
+        .card-face.card-back.text-layout {
+            border-right: 8px solid #3b82f6; 
+            justify-content: space-between;
+            align-items: stretch;
+            background: #f8fafc;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 0;
+            text-align: center;
+            letter-spacing: -0.015em;
+            z-index: 2;
+        }
+
+        .back-content {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            width: 100%;
+            overflow-y: auto; 
+            padding-right: 4px;
+        }
+
+        .back-content::-webkit-scrollbar { width: 4px; }
+        .back-content::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+        .back-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+
+        .back-section { display: flex; flex-direction: column; gap: 6px; }
+
+        .back-heading {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: #1e40af; 
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .back-text {
+            font-size: 0.95rem;
+            color: #334155;
+            margin: 0;
+            line-height: 1.65;
+        }
+
+        .back-meta {
+            font-size: 0.75rem;
+            color: #64748b;
+            font-style: italic;
+            margin: 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            padding-top: 10px;
+            width: 100%;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 20px 10px; }
+            .card-grid { gap: 20px; }
+            .card-scene { flex: 0 0 100% !important; max-width: 400px !important; height: auto !important; aspect-ratio: auto !important; min-height: 220px; }
+        }
+    </style>
+</head>
+<body>
+    
+    <div class="card-grid">
+
+        <div class="card-scene">
+            <div class="card">
+                <div class="card-face image-layout">
+                    
+                    <img src="assets/Tdu2CKs5RU.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Front Image">
+                
+                </div>
+                <div class="card-face card-back image-layout">
+                    
+                    <img src="assets/cZWBIzCjvJ.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Back Image">
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="card-scene">
+            <div class="card">
+                <div class="card-face image-layout">
+                    
+                    <img src="assets/hy0kCTvn15.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Front Image">
+                
+                </div>
+                <div class="card-face card-back image-layout">
+                    
+                    <img src="assets/g2PLRvcnQf.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Back Image">
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="card-scene">
+            <div class="card">
+                <div class="card-face image-layout">
+                    
+                    <img src="assets/jK91vWJJRx.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Front Image">
+                
+                </div>
+                <div class="card-face card-back image-layout">
+                    
+                    <img src="assets/XbfMarQkFH.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Back Image">
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="card-scene">
+            <div class="card">
+                <div class="card-face image-layout">
+                    
+                    <img src="assets/MByAx3kaPF.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Front Image">
+                
+                </div>
+                <div class="card-face card-back image-layout">
+                    
+                    <img src="assets/GupQWcIbeE.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Back Image">
+                
+                </div>
+            </div>
+        </div>
+
+        <div class="card-scene">
+            <div class="card">
+                <div class="card-face image-layout">
+                    
+                    <img src="assets/knzupwvOTd.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Front Image">
+                
+                </div>
+                <div class="card-face card-back image-layout">
+                    
+                    <img src="assets/POWERPNT_CYLoToxaF9.png" style="width: 100%; height: 100%; object-fit: cover;" alt="Card Back Image">
+                
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        const cards = document.querySelectorAll('.card');
+        cards.forEach(card => {
+            card.addEventListener('click', function() {
+                this.classList.toggle('is-flipped');
+            });
+        });
+    </script>
+</body>
+</html>
